@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes Sites Préférés</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffc0cb 0%, #ffb6c1 50%, #ff69b4 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #fff;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .form-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(255, 105, 180, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .form-card h2 {
+            color: #ff69b4;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            color: #ff69b4;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ffb6c1;
+            border-radius: 12px;
+            font-size: 1em;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: #ff69b4;
+        }
+
+        .btn-add {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 105, 180, 0.4);
+        }
+
+        .btn-add:active {
+            transform: translateY(0);
+        }
+
+        .bookmarks-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .bookmark-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 20px rgba(255, 105, 180, 0.2);
+            transition: transform 0.2s;
+        }
+
+        .bookmark-card:hover {
+            transform: scale(1.02);
+        }
+
+        .bookmark-info {
+            flex: 1;
+        }
+
+        .bookmark-name {
+            color: #ff1493;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .bookmark-url {
+            color: #666;
+            font-size: 0.9em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 300px;
+        }
+
+        .bookmark-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-open {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .btn-open:hover {
+            transform: scale(1.1);
+        }
+
+        .btn-delete {
+            padding: 10px 15px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .btn-delete:hover {
+            transform: scale(1.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: white;
+            font-size: 1.2em;
+            padding: 40px;
+        }
+
+        .heart {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💖 Mes Sites Préférés 💖</h1>
+        
+        <div class="form-card">
+            <h2>Ajouter un nouveau site</h2>
+            <div class="input-group">
+                <label>Nom du site</label>
+                <input type="text" id="siteName" placeholder="Ex: YouTube">
+            </div>
+            <div class="input-group">
+                <label>Adresse du site (URL)</label>
+                <input type="url" id="siteUrl" placeholder="Ex: https://www.youtube.com">
+            </div>
+            <button class="btn-add" onclick="addBookmark()">Ajouter 💕</button>
+        </div>
+
+        <div id="bookmarksList" class="bookmarks-list"></div>
+    </div>
+
+    <script>
+        let bookmarks = JSON.parse(localStorage.getItem('myBookmarks')) || [];
+
+        function saveBookmarks() {
+            localStorage.setItem('myBookmarks', JSON.stringify(bookmarks));
+        }
+
+        function addBookmark() {
+            const name = document.getElementById('siteName').value.trim();
+            const url = document.getElementById('siteUrl').value.trim();
+
+            if (!name || !url) {
+                alert('Veuillez remplir tous les champs!');
+                return;
+            }
+
+            let finalUrl = url;
+            if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                finalUrl = 'https://' + url;
+            }
+
+            bookmarks.push({
+                name: name,
+                url: finalUrl,
+                date: new Date().toISOString()
+            });
+
+            saveBookmarks();
+            displayBookmarks();
+
+            document.getElementById('siteName').value = '';
+            document.getElementById('siteUrl').value = '';
+        }
+
+        function openBookmark(url) {
+            window.open(url, '_blank');
+        }
+
+        function deleteBookmark(index) {
+            if (confirm('Voulez-vous vraiment supprimer ce site?')) {
+                bookmarks.splice(index, 1);
+                saveBookmarks();
+                displayBookmarks();
+            }
+        }
+
+        function displayBookmarks() {
+            const list = document.getElementById('bookmarksList');
+            
+            if (bookmarks.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="heart">💗</div>
+                        <p>Aucun site enregistré pour le moment!</p>
+                        <p>Ajoutez vos sites préférés ci-dessus</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = bookmarks.map((bookmark, index) => `
+                <div class="bookmark-card">
+                    <div class="bookmark-info">
+                        <div class="bookmark-name">${bookmark.name}</div>
+                        <div class="bookmark-url">${bookmark.url}</div>
+                    </div>
+                    <div class="bookmark-actions">
+                        <button class="btn-open" onclick="openBookmark('${bookmark.url}')">Ouvrir 🌐</button>
+                        <button class="btn-delete" onclick="deleteBookmark(${index})">Supprimer 🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        displayBookmarks();
+    </script>
+</body>
+</html>
